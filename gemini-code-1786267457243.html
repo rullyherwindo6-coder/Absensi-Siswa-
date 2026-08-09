@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Absensi MTs Negeri 2 Lampung Selatan</title>
+    <style>
+        :root {
+            --primary-green: #1b5e20;
+            --secondary-green: #2e7d32;
+            --light-green: #e8f5e9;
+            --accent-purple: #6a1b9a;
+            --light-purple: #f3e5f5;
+            --text-color: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f4f6f8;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-green), var(--accent-purple));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .clock-container {
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary-green);
+        }
+
+        select, input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-green { background-color: var(--secondary-green); }
+        .btn-purple { background-color: var(--accent-purple); }
+        .btn-print { background-color: #0288d1; }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid #dddddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--light-green);
+        }
+
+        .input-student-name {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+        }
+
+        .input-student-name:focus {
+            background: white;
+            padding: 4px;
+        }
+
+        .score-input {
+            width: 55px;
+            text-align: center;
+        }
+
+        /* Tampilan Cetak */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .header {
+                background: none;
+                color: black;
+                box-shadow: none;
+                border-bottom: 2px solid #000;
+                border-radius: 0;
+            }
+            .clock-container {
+                color: black;
+                background: none;
+            }
+            .action-btns, .add-student-section {
+                display: none;
+            }
+            table {
+                font-size: 11px;
+            }
+            th {
+                background-color: #ddd !important;
+                color: black !important;
+            }
+            input, select {
+                border: none;
+                background: transparent;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>MTs NEGERI 2 LAMPUNG SELATAN</h1>
+        <p>Sistem Absensi & Rekap Penilaian Siswa</p>
+        <div class="clock-container" id="clock-container">
+            <span id="date-str"></span> | <span id="clock-str"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="select-kelas">Kelas (Rombel):</label>
+                <select id="select-kelas" onchange="loadClassData()">
+                    <!-- Kelas Options -->
+                    <optgroup label="Kelas VII">
+                        <option value="VIIA">VII A</option><option value="VIIB">VII B</option>
+                        <option value="VIIC">VII C</option><option value="VIID">VII D</option>
+                        <option value="VIIE">VII E</option><option value="VIIF">VII F</option>
+                        <option value="VIIG">VII G</option><option value="VIIH">VII H</option>
+                        <option value="VIII">VII I</option>
+                    </optgroup>
+                    <optgroup label="Kelas VIII">
+                        <option value="VIIIA">VIII A</option><option value="VIIIB">VIII B</option>
+                        <option value="VIIIC">VIII C</option><option value="VIIID">VIII D</option>
+                        <option value="VIIIE">VIII E</option><option value="VIIIF">VIII F</option>
+                        <option value="VIIIG">VIII G</option><option value="VIIIH">VIII H</option>
+                        <option value="VIII_I">VIII I</option>
+                    </optgroup>
+                    <optgroup label="Kelas IX">
+                        <option value="IXA">IX A</option><option value="IXB">IX B</option>
+                        <option value="IXC">IX C</option><option value="IXD">IX D</option>
+                        <option value="IXE">IX E</option><option value="IXF">IX F</option>
+                        <option value="IXG">IX G</option><option value="IXH">IX H</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="select-guru">Nama Guru:</label>
+                <select id="select-guru">
+                    <option>Suharti, S.P.d.</option><option>Asiyah, S.Pd.</option>
+                    <option>Rully Herwindo, M.Pd.</option><option>Suwarno, M.Pd.</option>
+                    <option>Supran Hadi, M.Pd.</option><option>Husin, S.Ag., M.Pd.</option>
+                    <option>Nopa Marliza, S.Pd.I.</option><option>Nova Delyanti, S.Pd.</option>
+                    <option>Septi Aristia M., S.Pd.</option><option>Aryani Putrisa, S.Pd.</option>
+                    <option>Wuri Anggraini, S.Pd.</option><option>Erpina Pandu W., S.Pd.</option>
+                    <option>Alhusna, S.Pd.</option><option>Lismayuli, S.Pd.</option>
+                    <option>Gustia Putri, S.Pd.</option><option>Seza Kharlina, S.AN.</option>
+                    <option>Jumirah, S.Pd.</option><option>Rita Suharmi, S.Pd.I.</option>
+                    <option>Siti Masito, S.Ag.</option><option>Fauzan, S.Ag.</option>
+                    <option>Ainu Mulya Syafaroh, S.Pd.I.</option><option>Rini Dwi Rahayu, S.Pd.</option>
+                    <option>Widi ZulCharnain, S.Pd.</option><option>Erna Indrawati Satar, S.Ag.</option>
+                    <option>Luth Fitriana, S.Pd.</option><option>Elen Komala, M.Pd.</option>
+                    <option>Aiza Nirmala Hasan, S.Pd., M.Pd.</option><option>Framwily, M.Pd.</option>
+                    <option>Luluk Azizah, S.Psi.</option><option>Urfi Mawaddah, S.Pd.I.</option>
+                    <option>Salsabila, S.Pd.</option><option>Ely Hilmawati, S.Pd.I.</option>
+                    <option>Sunaryo, S.Pd.I.</option><option>Ristio, S.Pd.</option>
+                    <option>M. Maskur Adi, S.Th.</option><option>M. Asril Lubara, S.Pd.</option>
+                    <option>Letis Setia Oktarina, S.E.</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="select-mapel">Mata Pelajaran:</label>
+                <select id="select-mapel">
+                    <option>Matematika</option>
+                    <option>IPA</option>
+                    <option>IPS</option>
+                    <option>TIKKOM</option>
+                    <option>Bahasa Arab</option>
+                    <option>Bahasa Inggris</option>
+                    <option>Bahasa Indonesia</option>
+                    <option>PKn</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="add-student-section" style="margin-bottom: 15px; display: flex; gap: 10px;">
+            <input type="text" id="new-student-name" placeholder="Tambah Nama Siswa Baru..." style="flex: 1;">
+            <button class="btn-purple" onclick="addStudent()">+ Tambah Siswa</button>
+        </div>
+
+        <div class="action-btns">
+            <button class="btn-green" onclick="saveData()">Simpan Data Rombel</button>
+            <button class="btn-print" onclick="window.print()">Cetak Rekap</button>
+        </div>
+
+        <div class="table-responsive">
+            <table id="attendance-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width: 40px;">No</th>
+                        <th rowspan="2">Nama Siswa</th>
+                        <th colspan="4">Kehadiran</th>
+                        <th colspan="4">Penilaian</th>
+                        <th rowspan="2" style="width: 50px;" class="action-btns">Aksi</th>
+                    </tr>
+                    <tr>
+                        <th style="width: 50px;">H</th>
+                        <th style="width: 50px;">S</th>
+                        <th style="width: 50px;">I</th>
+                        <th style="width: 50px;">A</th>
+                        <th>Tugas</th>
+                        <th>UH</th>
+                        <th>UTS</th>
+                        <th>Asesmen</th>
+                    </tr>
+                </thead>
+                <tbody id="student-list">
+                    <!-- Data siswa akan diisi oleh JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Tanggal dan Jam Otomatis
+        function updateClock() {
+            const now = new Date();
+            const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-str').textContent = now.toLocaleDateString('id-ID', optionsDate);
+            document.getElementById('clock-str').textContent = now.toLocaleTimeString('id-ID') + " WIB";
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Data Penyimpanan Lokal per Rombel
+        let dbStudents = JSON.parse(localStorage.getItem('mtsn2_db')) || {};
+
+        // Inisialisasi awal jika rombel belum ada
+        function getStudentsForClass(kelas) {
+            if (!dbStudents[kelas]) {
+                dbStudents[kelas] = [
+                    { name: "Siswa Sample 1 (" + kelas + ")" },
+                    { name: "Siswa Sample 2 (" + kelas + ")" }
+                ];
+            }
+            return dbStudents[kelas];
+        }
+
+        // Tampilkan Data Siswa Berdasarkan Rombel
+        function loadClassData() {
+            const kelas = document.getElementById('select-kelas').value;
+            const students = getStudentsForClass(kelas);
+            const tbody = document.getElementById('student-list');
+            tbody.innerHTML = '';
+
+            students.forEach((student, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>
+                        <input type="text" class="input-student-name" value="${student.name}" onchange="updateName('${kelas}', ${index}, this.value)">
+                    </td>
+                    <td><input type="radio" name="absent_${index}" value="H" checked></td>
+                    <td><input type="radio" name="absent_${index}" value="S"></td>
+                    <td><input type="radio" name="absent_${index}" value="I"></td>
+                    <td><input type="radio" name="absent_${index}" value="A"></td>
+                    <td><input type="number" class="score-input" min="0" max="100" placeholder="0"></td>
+                    <td><input type="number" class="score-input" min="0" max="100" placeholder="0"></td>
+                    <td><input type="number" class="score-input" min="0" max="100" placeholder="0"></td>
+                    <td><input type="number" class="score-input" min="0" max="100" placeholder="0"></td>
+                    <td class="action-btns">
+                        <button style="background: #d32f2f; padding: 4px 8px;" onclick="deleteStudent(${index})">X</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Tambah Siswa Baru
+        function addStudent() {
+            const input = document.getElementById('new-student-name');
+            const name = input.value.trim();
+            if (name === '') {
+                alert('Masukkan nama siswa terlebih dahulu!');
+                return;
+            }
+
+            const kelas = document.getElementById('select-kelas').value;
+            dbStudents[kelas].push({ name: name });
+            input.value = '';
+            saveToStorage();
+            loadClassData();
+        }
+
+        // Ubah Nama Siswa
+        function updateName(kelas, index, newName) {
+            dbStudents[kelas][index].name = newName;
+            saveToStorage();
+        }
+
+        // Hapus Siswa
+        function deleteStudent(index) {
+            const kelas = document.getElementById('select-kelas').value;
+            if (confirm("Yakin ingin menghapus siswa ini?")) {
+                dbStudents[kelas].splice(index, 1);
+                saveToStorage();
+                loadClassData();
+            }
+        }
+
+        // Simpan ke LocalStorage
+        function saveToStorage() {
+            localStorage.setItem('mtsn2_db', JSON.stringify(dbStudents));
+        }
+
+        function saveData() {
+            saveToStorage();
+            alert('Data siswa untuk kelas ini berhasil disimpan!');
+        }
+
+        // Inisialisasi saat pertama dibuka
+        window.onload = function() {
+            loadClassData();
+        };
+    </script>
+</body>
+</html>
